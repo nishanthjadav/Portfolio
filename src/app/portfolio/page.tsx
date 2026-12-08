@@ -219,7 +219,7 @@ export default function Portfolio() {
             <EmailDropdown />
             <a href="https://github.com/nishanthjadav" className="underline underline-offset-4 hover:text-muted transition-colors">GitHub</a>
             <a href="https://linkedin.com/in/nishanthjadav" className="underline underline-offset-4 hover:text-muted transition-colors">LinkedIn</a>
-            <a href="/Nishanth_Jadav_Resume.pdf" target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-muted transition-colors">Resume</a>
+            <a href="/pictures/Nishanth_Jadav_Resume.pdf" target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-muted transition-colors">Resume</a>
           </div>
         </section>
 

@@ -67,7 +67,7 @@ function shortcut(name: string, parent: string, href: string): FSShortcut {
 export const ROOT: FSFolder = folder("C:", "", (root) => [
   text("README.txt", root, content.readme),
   text("About.txt", root, content.about),
-  pdf("Resume.pdf", root, "/Nishanth_Jadav_Resume.pdf"),
+  pdf("Resume.pdf", root, "/pictures/Nishanth_Jadav_Resume.pdf"),
 
   folder("Projects", root, (p) => [
     folder("Politician Trade Copier", p, (pp) => [
