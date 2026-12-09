@@ -92,7 +92,7 @@ export default function Typewriter() {
           done ? "opacity-100" : "opacity-0"
         }`}
       >
-        Software Engineer <span aria-hidden="true">·</span> CS + Math @ Villanova
+        Software Engineer <span aria-hidden="true">|</span> CS + Math @ Villanova
       </span>
     </h1>
   );
