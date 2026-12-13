@@ -98,11 +98,6 @@ export default function EssayArticle({ essay, preview = false }: EssayArticlePro
       </div>
 
       <Fleuron />
-
-      {/* Author's note — understated, below the ornament. */}
-      <p className="mt-6 text-center text-[12px] italic" style={{ color: MUTED }}>
-        Note: this essay was written without the use of AI.
-      </p>
     </article>
   );
 }
