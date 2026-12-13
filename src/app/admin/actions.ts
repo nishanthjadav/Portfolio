@@ -156,12 +156,17 @@ export async function deleteEssayAction(formData: FormData) {
   redirect(`/admin?${new URLSearchParams({ status: "deleted" })}`);
 }
 
-export async function setUpNextAction(formData: FormData) {
+// Saves the "up next" teaser. Unlike the other actions, this does NOT redirect
+// — a full-page redirect here would reload /admin and wipe any in-progress
+// (unsaved) state in the New-essay form. Instead it returns a result the
+// client editor confirms inline, and revalidates so fresh data is available.
+export async function setUpNextAction(title: string): Promise<{ ok: boolean }> {
   await requireAdmin();
-  const title = String(formData.get("upNext") ?? "").trim();
-  await setUpNext(title || null);
+  const trimmed = title.trim();
+  await setUpNext(trimmed || null);
   revalidatePath("/essays");
-  redirect(`/admin?${new URLSearchParams({ status: "upnext" })}`);
+  revalidatePath("/admin");
+  return { ok: true };
 }
 
 export async function signInAction() {

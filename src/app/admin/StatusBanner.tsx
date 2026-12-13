@@ -35,9 +35,6 @@ export default function StatusBanner() {
       case "deleted":
         msg = "Essay deleted.";
         break;
-      case "upnext":
-        msg = "“Up next” teaser updated.";
-        break;
       default:
         return;
     }
