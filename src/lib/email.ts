@@ -24,8 +24,8 @@ export async function sendConfirmationEmail(email: string, confirmToken: string)
     from: FROM,
     to: email,
     subject: "Confirm your subscription",
-    text: `Thanks for subscribing to my essays.\n\nConfirm your email to start receiving them:\n${url}\n\nIf you didn't request this, just ignore this email — you won't be subscribed.`,
-    html: `<p>Thanks for subscribing to my essays.</p><p><a href="${url}">Confirm your email</a> to start receiving them.</p><p style="color:#888;font-size:13px">If you didn't request this, just ignore this email — you won't be subscribed.</p>`,
+    text: `Thanks for subscribing to my essays.\n\nConfirm your email to start receiving them:\n${url}\n\nIf you didn't request this, just ignore this email and you won't be subscribed.`,
+    html: `<p>Thanks for subscribing to my essays.</p><p><a href="${url}">Confirm your email</a> to start receiving them.</p><p style="color:#888;font-size:13px">If you didn't request this, just ignore this email and you won't be subscribed.</p>`,
   });
   return !error;
 }

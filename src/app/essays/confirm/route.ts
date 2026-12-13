@@ -10,7 +10,7 @@ export async function GET(request: Request) {
   return messagePage(
     ok ? "You're subscribed" : "Link expired",
     ok
-      ? "Thanks — you'll get the next essay by email."
+      ? "Thanks, you'll get the next one!"
       : "This confirmation link is invalid or already used. Try subscribing again if you still want in."
   );
 }
