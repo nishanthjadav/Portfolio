@@ -28,6 +28,19 @@
   to { opacity: 1; }
 }
 
+/* Essays pages ease in on load: a gentle fade + short upward settle so
+   landing on /essays (or an essay) feels intentional rather than a hard cut
+   — mirroring the paper-wash transition the landing page uses on the way in.
+   The reduced-motion block below neutralizes the movement automatically. */
+@keyframes essay-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.essay-enter {
+  animation: essay-enter 0.5s ease-out both;
+}
+
 /* 404 virus-popup storm: each junk dialog fades/scales in. Only opacity is
    animated (via the wrapper below) so it composes with each popup's static
    rotation set inline. */

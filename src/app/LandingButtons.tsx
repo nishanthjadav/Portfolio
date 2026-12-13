@@ -103,19 +103,17 @@ export default function LandingButtons() {
       <Link
         href="/portfolio"
         onClick={goToPortfolio}
-        className="group inline-flex items-center justify-center px-5 py-3 text-sm font-medium bg-ink text-paper rounded-md hover:opacity-90 transition-opacity"
+        className="group inline-flex items-center justify-center min-w-[168px] px-5 py-3 text-sm font-medium bg-ink text-paper rounded-md hover:opacity-90 transition-opacity"
       >
-        View Portfolio
-        <span className="ml-2 transition-transform group-hover:translate-x-0.5">→</span>
+        Portfolio
+        <HoverArrow />
       </Link>
       <Link
-        href="/interactive"
-        className="group inline-flex items-center justify-center px-5 py-3 text-sm font-medium border border-hair rounded-md hover:border-ink transition-colors"
+        href="/essays"
+        className="group inline-flex items-center justify-center min-w-[168px] px-5 py-3 text-sm font-medium border border-hair rounded-md hover:border-ink transition-colors"
       >
-        <span>Interactive Mode</span>
-        <span className="ml-2 inline-flex text-muted group-hover:text-ink transition-colors" aria-hidden="true">
-          <WindowsFlag />
-        </span>
+        Essays
+        <HoverArrow />
       </Link>
     </div>
 
@@ -147,26 +145,21 @@ export default function LandingButtons() {
 }
 
 /**
- * Tiny 4-pane flag mark — mirrors the nishOS logo on the interactive desktop,
- * so the button visually previews where it goes. Rendered in the current text
- * color (via `fill="currentColor"`) so it inherits hover states from the link.
+ * Trailing arrow that stays hidden at rest and slides in on button hover.
+ * At rest it collapses to zero width (and fades out) so the label sits
+ * centered and clean; on `group-hover` it expands to its natural width and
+ * fades in, nudging the "→" rightward. `max-w` animates the reveal because
+ * `width:auto` isn't transitionable; 1.5rem comfortably fits the glyph + gap.
+ * `aria-hidden` keeps it out of the accessible name — the label already says
+ * where the link goes.
  */
-function WindowsFlag() {
+function HoverArrow() {
   return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 14 14"
-      xmlns="http://www.w3.org/2000/svg"
-      fill="currentColor"
+    <span
+      aria-hidden="true"
+      className="inline-flex overflow-hidden max-w-0 opacity-0 transition-all duration-200 ease-out group-hover:max-w-[1.5rem] group-hover:opacity-100"
     >
-      {/* skewX fakes the "flag catching the wind" tilt of the desktop mark */}
-      <g transform="translate(1 1) skewX(-12)">
-        <rect x="0" y="0" width="5.5" height="5.5" />
-        <rect x="6.5" y="0" width="5.5" height="5.5" />
-        <rect x="0" y="6.5" width="5.5" height="5.5" />
-        <rect x="6.5" y="6.5" width="5.5" height="5.5" />
-      </g>
-    </svg>
+      <span className="pl-2">→</span>
+    </span>
   );
 }

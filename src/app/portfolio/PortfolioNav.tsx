@@ -92,7 +92,7 @@ export default function PortfolioNav() {
         <Link href="/" className="font-medium hover:text-muted transition-colors">
           Nishanth Jadav
         </Link>
-        <nav className="flex gap-6">
+        <nav className="flex items-center gap-6">
           {SECTIONS.map((s) => {
             const isActive = active === s.id;
             return (
@@ -108,6 +108,15 @@ export default function PortfolioNav() {
               </a>
             );
           })}
+          {/* Vertical rule sets Essays apart: the section links scroll within
+              this page, Essays leaves it for /essays. */}
+          <span aria-hidden="true" className="h-4 w-px bg-hair" />
+          <Link
+            href="/essays"
+            className="text-ink transition-colors hover:text-muted pb-0.5 border-b-2 border-transparent"
+          >
+            Essays
+          </Link>
         </nav>
       </div>
     </header>

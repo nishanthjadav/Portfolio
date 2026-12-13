@@ -2,20 +2,20 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
+import { siteUrl } from "@/lib/siteUrl";
 
 const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
+  // Italic is used by the essays pages (dates, the "← Essays" back link).
+  style: ["normal", "italic"],
   variable: "--font-mono",
 });
 
-// Base URL for absolute metadata (og:image, canonicals, sitemap). Vercel sets
-// `VERCEL_URL` per deployment (preview + production); `NEXT_PUBLIC_SITE_URL`
-// wins if you've pinned a canonical prod domain via the env var in Vercel.
-// Falls back to localhost for `next dev` so Metadata.metadataBase never warns.
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+// Base URL for absolute metadata (og:image, canonicals, sitemap). See
+// src/lib/siteUrl.ts — prefers the pinned prod domain, falls back to the Vercel
+// per-deployment host, then localhost. Treats an empty env var as unset.
+const SITE_URL = siteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
