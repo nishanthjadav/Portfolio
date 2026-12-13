@@ -17,10 +17,9 @@ export function slugify(title: string): string {
 }
 
 /**
- * Split raw essay text into paragraphs on blank lines. One blank line (or more)
+ * Split raw text into paragraphs on blank lines. One blank line (or more)
  * separates paragraphs; surrounding whitespace is trimmed and empty chunks are
- * dropped. This is the single source of truth for "paragraphs only" formatting:
- * the uploaded .txt is stored raw and run through this at read time.
+ * dropped.
  */
 export function toParagraphs(raw: string): string[] {
   return raw
@@ -28,4 +27,23 @@ export function toParagraphs(raw: string): string[] {
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean);
+}
+
+/**
+ * Lightweight Markdown → plain-text paragraphs, for contexts that can't run the
+ * full React renderer (the RSS feed and newsletter emails). Strips the common
+ * inline/heading markers so a heading or **bold** doesn't show raw asterisks in
+ * an email client. Not a full parser — just enough to read cleanly as text.
+ */
+export function markdownToPlainParagraphs(raw: string): string[] {
+  return toParagraphs(raw).map((p) =>
+    p
+      .replace(/^#{1,6}\s+/gm, "") // heading markers
+      .replace(/^>\s?/gm, "") // blockquote markers
+      .replace(/^[-*+]\s+/gm, "• ") // bullet list markers
+      .replace(/\*\*(.+?)\*\*/g, "$1") // bold
+      .replace(/(^|[^*])\*(?!\s)(.+?)\*/g, "$1$2") // italic
+      .replace(/\[(.+?)\]\((.+?)\)/g, "$1 ($2)") // links → text (url)
+      .trim()
+  );
 }

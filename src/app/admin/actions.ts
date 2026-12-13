@@ -138,7 +138,7 @@ export async function updateEssayAction(formData: FormData) {
   if (body === null) {
     const existing = await getEssay(currentSlug);
     if (!existing) throw new Error("Essay not found");
-    body = existing.body.join("\n\n");
+    body = existing.body;
   }
 
   // Slug is always kept stable so published URLs never break.

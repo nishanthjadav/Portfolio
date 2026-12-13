@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { siteUrl } from "./siteUrl";
+import { markdownToPlainParagraphs } from "./slug";
 import type { Essay } from "./essays";
 
 // Thin Resend wrapper for the newsletter. All sending goes through here so the
@@ -44,8 +45,9 @@ export async function sendEssayEmail(
   const base = siteUrl();
   const essayUrl = `${base}/essays/${essay.slug}`;
   const unsubUrl = `${base}/essays/unsubscribe?token=${unsubscribeToken}`;
-  const paragraphsHtml = essay.body.map((p) => `<p>${escapeHtml(p)}</p>`).join("");
-  const paragraphsText = essay.body.join("\n\n");
+  const paragraphs = markdownToPlainParagraphs(essay.body);
+  const paragraphsHtml = paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("");
+  const paragraphsText = paragraphs.join("\n\n");
   const { error } = await resend.emails.send({
     from: FROM,
     to,

@@ -1,0 +1,5 @@
+This is a plain .txt-style essay with no Markdown syntax at all — exactly what you'd have written before this feature existed.
+
+It should render identically to how it always did: clean paragraphs with comfortable spacing, nothing fancy. This confirms every existing essay still looks right after the Markdown switch (plain text is just Markdown with no markup).
+
+One more paragraph to round it out, and a very long unbroken token to prove the overflow fix still holds: supercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocious.

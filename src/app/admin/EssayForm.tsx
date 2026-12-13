@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import EssayArticle from "../essays/EssayArticle";
-import { toParagraphs } from "@/lib/slug";
 import { createEssayAction, updateEssayAction } from "./actions";
 import type { Essay } from "@/lib/essays";
 
@@ -28,8 +27,8 @@ export default function EssayForm({ mode, essay }: EssayFormProps) {
   const [title, setTitle] = useState(essay?.title ?? "");
   const [month, setMonth] = useState(essay?.month ?? "");
   const [year, setYear] = useState<string>(essay ? String(essay.year) : "");
-  // Raw body text (paragraphs separated by blank lines). Pre-filled on edit.
-  const [bodyText, setBodyText] = useState<string>(essay?.body.join("\n\n") ?? "");
+  // Raw Markdown body. Pre-filled on edit; uploading a .md/.txt fills it.
+  const [bodyText, setBodyText] = useState<string>(essay?.body ?? "");
   // Full-screen preview overlay toggle.
   const [fullPreview, setFullPreview] = useState(false);
 
@@ -53,7 +52,6 @@ export default function EssayForm({ mode, essay }: EssayFormProps) {
 
   const action = mode === "create" ? createEssayAction : updateEssayAction;
   const previewDate = month && year ? `${month} ${year}` : month || "";
-  const previewBody = toParagraphs(bodyText);
 
   const label = "block text-xs font-medium text-neutral-500 mb-1.5";
   const field =
@@ -116,13 +114,13 @@ export default function EssayForm({ mode, essay }: EssayFormProps) {
         <div>
           <div className="mb-1.5 flex items-center justify-between">
             <label className={label + " mb-0"} htmlFor="f-bodyText">
-              Body — paragraphs separated by blank lines
+              Body — Markdown (headings, **bold**, *italic*, links, lists, &gt; quotes)
             </label>
             <label className="cursor-pointer text-xs font-medium text-neutral-600 hover:text-neutral-900">
-              Upload .txt
+              Upload .md / .txt
               <input
                 type="file"
-                accept=".txt,text/plain"
+                accept=".md,.markdown,.txt,text/markdown,text/plain"
                 onChange={onFileChange}
                 className="hidden"
               />
@@ -136,7 +134,7 @@ export default function EssayForm({ mode, essay }: EssayFormProps) {
             onChange={(e) => setBodyText(e.target.value)}
             required
             rows={12}
-            placeholder="Write or paste the essay here, or upload a .txt above."
+            placeholder="Write Markdown here, or upload a .md / .txt above."
             className={field + " resize-y font-mono leading-relaxed"}
           />
         </div>
@@ -156,16 +154,16 @@ export default function EssayForm({ mode, essay }: EssayFormProps) {
           <button
             type="button"
             onClick={() => setFullPreview(true)}
-            disabled={!title && previewBody.length === 0}
+            disabled={!title && !bodyText.trim()}
             className="text-xs font-medium text-neutral-600 transition hover:text-neutral-900 disabled:opacity-40"
           >
             Full screen ↗
           </button>
         </div>
         <div className="rounded-lg border border-[#ddd5bf] bg-[#f5f1e6] p-6">
-          {title || previewBody.length > 0 ? (
+          {title || bodyText.trim() ? (
             <EssayArticle
-              essay={{ title: title || "Untitled", date: previewDate, body: previewBody }}
+              essay={{ title: title || "Untitled", date: previewDate, body: bodyText }}
               preview
             />
           ) : (
@@ -194,7 +192,7 @@ export default function EssayForm({ mode, essay }: EssayFormProps) {
           </button>
           <div className="box-border min-h-screen px-6 py-16">
             <EssayArticle
-              essay={{ title: title || "Untitled", date: previewDate, body: previewBody }}
+              essay={{ title: title || "Untitled", date: previewDate, body: bodyText }}
               preview
             />
           </div>

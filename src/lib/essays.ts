@@ -1,5 +1,5 @@
 import { sql } from "./db";
-import { slugify, toParagraphs } from "./slug";
+import { slugify } from "./slug";
 
 // Data-access layer for essays. Replaces the old hardcoded array that lived in
 // src/app/essays/essays.ts — everything now reads/writes the Neon database.
@@ -15,11 +15,11 @@ export type Essay = {
   month: string; // short label for the list page, e.g. "December"
   date: string; // full label under the title, e.g. "December 2026"
   year: number;
-  body: string[]; // paragraphs, split from the stored raw text at read time
+  body: string; // raw Markdown, rendered to HTML at read time (EssayArticle)
 };
 
 // Shape of a row as it comes back from the `essays` table. `body` is the raw
-// uploaded text; we split it into paragraphs in rowToEssay.
+// Markdown source, stored and returned verbatim.
 type EssayRow = {
   slug: string;
   title: string;
@@ -36,12 +36,12 @@ function rowToEssay(row: EssayRow): Essay {
     month: row.month,
     date: row.date,
     year: row.year,
-    body: toParagraphs(row.body),
+    body: row.body,
   };
 }
 
-// Fields accepted when creating/updating. `body` is the RAW text (the uploaded
-// .txt contents); we store it verbatim and split at read time.
+// Fields accepted when creating/updating. `body` is the raw Markdown source
+// (from the uploaded .md/.txt or the admin textarea); stored verbatim.
 export type EssayInput = {
   title: string;
   month: string;

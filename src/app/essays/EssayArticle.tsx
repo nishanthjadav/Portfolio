@@ -1,12 +1,65 @@
 import Link from "next/link";
+import ReactMarkdown from "react-markdown";
+import type { Components } from "react-markdown";
 import type { Essay } from "@/lib/essays";
 
 // Shared reading-page article. Rendered by the public essay page
 // (src/app/essays/[slug]/page.tsx) and by the admin live preview, so the two
 // can never drift. Palette matches the essays mockups (warm paper/ink).
+//
+// The body is raw Markdown, rendered with react-markdown. We only style a
+// prose-focused subset (headings, bold/italic, links, lists, blockquotes,
+// horizontal rules) — no code blocks or tables, to keep essays reading like
+// prose, not docs. react-markdown is XSS-safe by default (no raw HTML).
 const INK = "#26231c";
 const MUTED = "#69634f";
 const ORNAMENT = "#8a3d1c";
+const RULE = "#ddd5bf";
+
+// Custom renderers so Markdown elements match the warm essay aesthetic. Shared
+// wrap rule: break long unbroken tokens so nothing overflows the column.
+const BREAK = "break-words [overflow-wrap:anywhere]";
+
+const markdownComponents: Components = {
+  p: ({ children }) => <p className={`mb-6 ${BREAK}`}>{children}</p>,
+  // Body headings. The essay *title* comes from the Title field, so a single
+  // "#" in the body is treated the same as "##" (an h2) rather than a second
+  // page title — keeps a stray top-level heading looking intentional.
+  h1: ({ children }) => (
+    <h2 className={`mt-10 mb-4 text-[20px] font-medium leading-[1.3] ${BREAK}`}>{children}</h2>
+  ),
+  h2: ({ children }) => (
+    <h2 className={`mt-10 mb-4 text-[20px] font-medium leading-[1.3] ${BREAK}`}>{children}</h2>
+  ),
+  h3: ({ children }) => (
+    <h3 className={`mt-8 mb-3 text-[17px] font-medium leading-[1.3] ${BREAK}`}>{children}</h3>
+  ),
+  strong: ({ children }) => <strong className="font-medium">{children}</strong>,
+  em: ({ children }) => <em className="italic">{children}</em>,
+  a: ({ href, children }) => (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className={`underline decoration-1 underline-offset-[3px] transition-opacity hover:opacity-60 ${BREAK}`}
+      style={{ textDecorationColor: ORNAMENT }}
+    >
+      {children}
+    </a>
+  ),
+  ul: ({ children }) => <ul className="mb-6 list-disc pl-6 space-y-2">{children}</ul>,
+  ol: ({ children }) => <ol className="mb-6 list-decimal pl-6 space-y-2">{children}</ol>,
+  li: ({ children }) => <li className={BREAK}>{children}</li>,
+  blockquote: ({ children }) => (
+    <blockquote
+      className="my-6 pl-4 italic"
+      style={{ borderLeft: `2px solid ${ORNAMENT}`, color: MUTED }}
+    >
+      {children}
+    </blockquote>
+  ),
+  hr: () => <hr className="my-8" style={{ border: 0, borderTop: `1px solid ${RULE}` }} />,
+};
 
 type EssayArticleProps = {
   // Only the fields the article renders — callers can pass a full Essay or a
@@ -41,14 +94,15 @@ export default function EssayArticle({ essay, preview = false }: EssayArticlePro
       </header>
 
       <div className="text-[15px] leading-[1.85]">
-        {essay.body.map((paragraph, i) => (
-          <p key={i} className="mb-6 break-words [overflow-wrap:anywhere]">
-            {paragraph}
-          </p>
-        ))}
+        <ReactMarkdown components={markdownComponents}>{essay.body}</ReactMarkdown>
       </div>
 
       <Fleuron />
+
+      {/* Author's note — understated, below the ornament. */}
+      <p className="mt-6 text-center text-[12px] italic" style={{ color: MUTED }}>
+        Note: this essay was written without the use of AI.
+      </p>
     </article>
   );
 }
