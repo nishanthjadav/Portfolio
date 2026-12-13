@@ -74,7 +74,7 @@ export default function EssayArticle({ essay, preview = false }: EssayArticlePro
   return (
     <article
       className={preview ? "mx-auto" : "essay-enter mx-auto"}
-      style={{ maxWidth: 640, color: INK }}
+      style={{ maxWidth: 760, color: INK }}
     >
       {!preview && (
         <Link
