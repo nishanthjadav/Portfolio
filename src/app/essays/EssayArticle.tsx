@@ -34,7 +34,7 @@ export default function EssayArticle({ essay, preview = false }: EssayArticlePro
       )}
 
       <header className="text-center" style={{ margin: preview ? "0 0 48px" : "72px 0 48px" }}>
-        <h1 className="mb-3 text-[28px] font-medium leading-[1.35]">{essay.title}</h1>
+        <h1 className="mb-3 text-[28px] font-medium leading-[1.35] break-words">{essay.title}</h1>
         <div className="text-[13px] italic" style={{ color: MUTED }}>
           {essay.date}
         </div>
@@ -42,7 +42,7 @@ export default function EssayArticle({ essay, preview = false }: EssayArticlePro
 
       <div className="text-[15px] leading-[1.85]">
         {essay.body.map((paragraph, i) => (
-          <p key={i} className="mb-6">
+          <p key={i} className="mb-6 break-words [overflow-wrap:anywhere]">
             {paragraph}
           </p>
         ))}
@@ -64,7 +64,7 @@ function Fleuron() {
   return (
     <div
       aria-hidden="true"
-      className="mt-12 mx-auto flex items-center gap-[12px] max-w-[200px]"
+      className="mt-12 mx-auto flex items-center gap-[12px] max-w-[140px]"
       style={{ color: ORNAMENT }}
     >
       <span className="flex-1 h-px bg-current opacity-45" />
