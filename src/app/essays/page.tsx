@@ -26,6 +26,9 @@ const PAPER = "#f5f1e6";
 const INK = "#26231c";
 const MUTED = "#69634f";
 const RULE = "#ddd5bf";
+// Faded tone for the "Coming soon" row — lighter than MUTED so it visibly
+// recedes and reads as non-interactive.
+const FAINT = "#b3aa94";
 
 export default async function EssaysList() {
   const [essays, upNext] = await Promise.all([getEssays(), getUpNext()]);
@@ -46,15 +49,16 @@ export default async function EssaysList() {
 
         <h1 className="mt-6 mb-9 text-[28px] font-medium">Essays</h1>
 
-        {/* "up next" teaser — greyed, not a link. */}
+        {/* "Coming soon" teaser — faded well below the real essays so it
+            clearly reads as not-yet-available, not a link. */}
         {upNext ? (
           <div
-            className="flex items-baseline justify-between gap-6 py-6 text-[16px]"
-            style={{ borderTop: `1px solid ${RULE}`, color: MUTED }}
+            className="flex items-baseline justify-between gap-6 py-6 text-[16px] select-none"
+            style={{ borderTop: `1px solid ${RULE}`, color: FAINT }}
           >
             <span>{upNext.title}</span>
-            <span className="whitespace-nowrap text-[13px] italic" style={{ color: MUTED }}>
-              up next
+            <span className="whitespace-nowrap text-[13px] italic" style={{ color: FAINT }}>
+              Coming soon
             </span>
           </div>
         ) : null}

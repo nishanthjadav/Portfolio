@@ -41,7 +41,7 @@ export default function SubscribeForm() {
   }
 
   return (
-    <div className="mt-[72px] max-w-[420px]">
+    <div className="mt-[72px] max-w-[340px]">
       <form
         onSubmit={handleSubmit}
         className="flex items-center gap-3"
@@ -57,14 +57,14 @@ export default function SubscribeForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Your email, for the next one"
-          className="min-w-0 flex-1 bg-transparent text-[14px] outline-none focus-visible:outline-none"
-          style={{ height: 40, border: 0, color: "#26231c", fontFamily: "inherit" }}
+          className="min-w-0 flex-1 bg-transparent text-[13px] outline-none focus-visible:outline-none"
+          style={{ height: 34, border: 0, color: "#26231c", fontFamily: "inherit" }}
         />
         <button
           type="submit"
           disabled={pending}
-          className="cursor-pointer bg-transparent text-[14px] transition-opacity hover:opacity-60 disabled:opacity-40"
-          style={{ height: 36, border: 0, color: "#26231c", fontFamily: "inherit" }}
+          className="cursor-pointer bg-transparent text-[13px] transition-opacity hover:opacity-60 disabled:opacity-40"
+          style={{ height: 32, border: 0, color: "#26231c", fontFamily: "inherit" }}
         >
           {pending ? "…" : "Subscribe →"}
         </button>
