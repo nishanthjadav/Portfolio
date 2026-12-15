@@ -12,9 +12,14 @@ import { slugify } from "./slug";
 export type Essay = {
   slug: string;
   title: string;
-  month: string; // short label for the list page, e.g. "December"
-  date: string; // full label under the title, e.g. "December 2026"
+  month: string; // e.g. "December"
+  day: number | null; // day of month, or null if not specified
   year: number;
+  // Reader-page label, computed from the parts: "December 14, 2026" when a day
+  // is set, otherwise "December 2026".
+  date: string;
+  // List-page label — always "Month Year" (no day).
+  listDate: string;
   body: string; // raw Markdown, rendered to HTML at read time (EssayArticle)
 };
 
@@ -24,28 +29,36 @@ type EssayRow = {
   slug: string;
   title: string;
   month: string;
-  date: string;
+  day: number | null;
   year: number;
   body: string;
 };
+
+// Compose the two display strings from the stored parts.
+function formatReaderDate(month: string, day: number | null, year: number): string {
+  return day ? `${month} ${day}, ${year}` : `${month} ${year}`;
+}
 
 function rowToEssay(row: EssayRow): Essay {
   return {
     slug: row.slug,
     title: row.title,
     month: row.month,
-    date: row.date,
+    day: row.day,
     year: row.year,
+    date: formatReaderDate(row.month, row.day, row.year),
+    listDate: `${row.month} ${row.year}`,
     body: row.body,
   };
 }
 
 // Fields accepted when creating/updating. `body` is the raw Markdown source
-// (from the uploaded .md/.txt or the admin textarea); stored verbatim.
+// (from the uploaded .md/.txt or the admin textarea); stored verbatim. `day`
+// is optional (null = no day, reader shows just "Month Year").
 export type EssayInput = {
   title: string;
   month: string;
-  date: string;
+  day: number | null;
   year: number;
   body: string;
 };
@@ -56,7 +69,7 @@ export type EssayInput = {
 
 export async function getEssays(): Promise<Essay[]> {
   const rows = (await sql`
-    select slug, title, month, "date", year, body
+    select slug, title, month, day, year, body
     from essays
     order by created_at desc, id desc
   `) as EssayRow[];
@@ -65,7 +78,7 @@ export async function getEssays(): Promise<Essay[]> {
 
 export async function getEssay(slug: string): Promise<Essay | undefined> {
   const rows = (await sql`
-    select slug, title, month, "date", year, body
+    select slug, title, month, day, year, body
     from essays
     where slug = ${slug}
     limit 1
@@ -99,9 +112,10 @@ export async function createEssay(input: EssayInput): Promise<string> {
       select 1 from essays where slug = ${slug} limit 1
     `) as unknown[];
     if (existing.length > 0) continue;
+    const date = formatReaderDate(input.month, input.day, input.year);
     await sql`
-      insert into essays (slug, title, month, "date", year, body)
-      values (${slug}, ${input.title}, ${input.month}, ${input.date}, ${input.year}, ${input.body})
+      insert into essays (slug, title, month, day, "date", year, body)
+      values (${slug}, ${input.title}, ${input.month}, ${input.day}, ${date}, ${input.year}, ${input.body})
     `;
     return slug;
   }
@@ -114,11 +128,13 @@ export async function createEssay(input: EssayInput): Promise<string> {
  * fields are updated.
  */
 export async function updateEssay(currentSlug: string, input: EssayInput): Promise<void> {
+  const date = formatReaderDate(input.month, input.day, input.year);
   await sql`
     update essays
     set title = ${input.title},
         month = ${input.month},
-        "date" = ${input.date},
+        day = ${input.day},
+        "date" = ${date},
         year = ${input.year},
         body = ${input.body},
         updated_at = now()
@@ -218,5 +234,17 @@ export async function getSubscriberCounts(): Promise<{ confirmed: number; pendin
   const confirmed = rows.find((r) => r.status === "confirmed")?.n ?? 0;
   const pending = rows.find((r) => r.status === "pending")?.n ?? 0;
   return { confirmed, pending };
+}
+
+/** Full subscriber list for the admin dashboard (confirmed + pending). */
+export async function getSubscribers(): Promise<
+  { email: string; status: "pending" | "confirmed" }[]
+> {
+  const rows = (await sql`
+    select email, status
+    from subscribers
+    order by (status = 'confirmed') desc, created_at asc
+  `) as { email: string; status: string }[];
+  return rows.map((r) => ({ email: r.email, status: r.status as "pending" | "confirmed" }));
 }
 

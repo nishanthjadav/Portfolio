@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { auth } from "@/auth";
-import { getEssays, getUpNext, getSubscriberCounts } from "@/lib/essays";
+import { getEssays, getUpNext, getSubscriberCounts, getSubscribers } from "@/lib/essays";
 import { signInAction, signOutAction } from "./actions";
 import EssayForm from "./EssayForm";
 import EssayList from "./EssayList";
@@ -41,10 +41,11 @@ export default async function AdminPage() {
     );
   }
 
-  const [essays, upNext, subs] = await Promise.all([
+  const [essays, upNext, subs, subscribers] = await Promise.all([
     getEssays(),
     getUpNext(),
     getSubscriberCounts(),
+    getSubscribers(),
   ]);
 
   return (
@@ -88,6 +89,33 @@ export default async function AdminPage() {
 
         <Section title={`Existing essays (${essays.length})`}>
           <EssayList essays={essays} />
+        </Section>
+
+        <Section
+          title={`Subscribers (${subscribers.length})`}
+          subtitle="Everyone who's signed up. Pending means they haven't clicked the confirmation email yet."
+        >
+          {subscribers.length === 0 ? (
+            <p className="text-sm text-neutral-400">No subscribers yet.</p>
+          ) : (
+            <ul className="divide-y divide-neutral-200">
+              {subscribers.map((s) => (
+                <li key={s.email} className="flex items-center justify-between gap-4 py-2.5 text-sm">
+                  <span className="truncate">{s.email}</span>
+                  <span
+                    className={
+                      "flex-shrink-0 rounded-full px-2 py-0.5 text-xs font-medium " +
+                      (s.status === "confirmed"
+                        ? "bg-green-100 text-green-700"
+                        : "bg-amber-100 text-amber-700")
+                    }
+                  >
+                    {s.status}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </Section>
       </div>
     </div>

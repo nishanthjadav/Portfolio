@@ -17,15 +17,17 @@ const MONTHS = [
 // Year options: a few back, a couple forward from a fixed anchor. (Avoids
 // Date.now(); essays are dated by hand anyway.) Newest first.
 const YEARS = Array.from({ length: 9 }, (_, i) => 2028 - i);
+const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 
-// Create/edit form. Month + year come from dropdowns (the action composes the
-// "December 2026" date). The body lives in a textarea you can edit directly;
-// uploading a .txt fills that textarea. A live preview renders through the real
-// EssayArticle. On edit, everything is pre-filled and you can change just the
-// title/date without touching the body.
+// Create/edit form. Month/day/year come from dropdowns. Day is optional — if
+// left blank, the reader page shows just "Month Year". The body lives in a
+// textarea you can edit directly; uploading a .md/.txt fills it. A live preview
+// renders through the real EssayArticle. On edit, everything is pre-filled and
+// you can change just the title/date without touching the body.
 export default function EssayForm({ mode, essay }: EssayFormProps) {
   const [title, setTitle] = useState(essay?.title ?? "");
   const [month, setMonth] = useState(essay?.month ?? "");
+  const [day, setDay] = useState<string>(essay?.day != null ? String(essay.day) : "");
   const [year, setYear] = useState<string>(essay ? String(essay.year) : "");
   // Raw Markdown body. Pre-filled on edit; uploading a .md/.txt fills it.
   const [bodyText, setBodyText] = useState<string>(essay?.body ?? "");
@@ -51,7 +53,13 @@ export default function EssayForm({ mode, essay }: EssayFormProps) {
   }, [fullPreview]);
 
   const action = mode === "create" ? createEssayAction : updateEssayAction;
-  const previewDate = month && year ? `${month} ${year}` : month || "";
+  // Reader-page date preview: "Month Day, Year" when a day is set, else "Month Year".
+  const previewDate =
+    month && year
+      ? day
+        ? `${month} ${day}, ${year}`
+        : `${month} ${year}`
+      : month || "";
 
   const label = "block text-xs font-medium text-neutral-500 mb-1.5";
   const field =
@@ -76,7 +84,7 @@ export default function EssayForm({ mode, essay }: EssayFormProps) {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-3 gap-3">
           <div>
             <label className={label} htmlFor="f-month">Month</label>
             <select
@@ -90,6 +98,21 @@ export default function EssayForm({ mode, essay }: EssayFormProps) {
               <option value="" disabled>Select…</option>
               {MONTHS.map((m) => (
                 <option key={m} value={m}>{m}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className={label} htmlFor="f-day">Day <span className="text-neutral-400">(optional)</span></label>
+            <select
+              id="f-day"
+              name="day"
+              value={day}
+              onChange={(e) => setDay(e.target.value)}
+              className={field}
+            >
+              <option value="">—</option>
+              {DAYS.map((d) => (
+                <option key={d} value={d}>{d}</option>
               ))}
             </select>
           </div>

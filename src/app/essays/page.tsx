@@ -73,7 +73,7 @@ export default async function EssaysList() {
           >
             <span>{essay.title}</span>
             <span className="whitespace-nowrap text-[13px] italic" style={{ color: MUTED }}>
-              {essay.date}
+              {essay.listDate}
             </span>
           </Link>
         ))}

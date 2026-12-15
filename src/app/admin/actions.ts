@@ -35,13 +35,14 @@ const MONTHS = [
   "July", "August", "September", "October", "November", "December",
 ];
 
-// Pull the metadata fields (title/month/year) out of a submitted FormData and
-// compose the display date. Body is handled separately (resolveBody) because
-// it's required on create but optional on edit.
+// Pull the metadata fields (title/month/day/year) out of a submitted FormData.
+// Body is handled separately (resolveBody) because it's required on create but
+// optional on edit. Day is optional (blank → null → reader shows "Month Year").
 function parseEssayMeta(formData: FormData): Omit<EssayInput, "body"> {
   const title = String(formData.get("title") ?? "").trim();
   const month = String(formData.get("month") ?? "").trim();
   const yearRaw = String(formData.get("year") ?? "").trim();
+  const dayRaw = String(formData.get("day") ?? "").trim();
 
   if (!title) throw new Error("Title is required");
   if (!MONTHS.includes(month)) throw new Error("A valid month is required");
@@ -49,8 +50,16 @@ function parseEssayMeta(formData: FormData): Omit<EssayInput, "body"> {
   const year = Number.parseInt(yearRaw, 10);
   if (!Number.isFinite(year)) throw new Error("Year must be a number");
 
-  const date = `${month} ${year}`;
-  return { title, month, date, year };
+  let day: number | null = null;
+  if (dayRaw) {
+    const d = Number.parseInt(dayRaw, 10);
+    if (!Number.isInteger(d) || d < 1 || d > 31) {
+      throw new Error("Day must be between 1 and 31 (or left blank)");
+    }
+    day = d;
+  }
+
+  return { title, month, day, year };
 }
 
 // Resolve the essay body from the form. Two possible sources, in priority order:

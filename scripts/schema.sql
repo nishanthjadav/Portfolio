@@ -1,17 +1,17 @@
 -- Essays schema. Run once per database (the Neon dev branch for local dev, and
 -- again on the production branch before the first deploy).
 --
--- Apply with: npx tsx scripts/seed.ts   (the seed script runs this first),
--- or paste into the Neon SQL editor.
+-- Apply by pasting into the Neon SQL editor.
 
 create table if not exists essays (
   id         bigint generated always as identity primary key,
   slug       text not null unique,
   title      text not null,
-  "date"     text not null,        -- full label, e.g. "December 2026"
+  "date"     text not null,        -- composed reader label, e.g. "December 14, 2026"
   year       integer not null,
-  month      text not null,        -- short label for the list page
-  body       text not null,        -- RAW uploaded text; split into paragraphs at read time
+  month      text not null,        -- e.g. "December"
+  day        integer,              -- day of month (nullable; null = show "Month Year")
+  body       text not null,        -- raw Markdown
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
