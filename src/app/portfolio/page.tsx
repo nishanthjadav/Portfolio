@@ -60,7 +60,7 @@ const experience: ExperienceEntry[] = [
   {
     company: "SAP",
     title: "Software Engineering Intern",
-    dates: "May 2026 – Present",
+    dates: "May 2026 – August 2026",
     description: "Cloud infrastructure",
     logo: { src: "/pictures/logos/sap-logo.png", alt: "SAP logo" },
   },
